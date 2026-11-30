@@ -1,0 +1,46 @@
+name: Atualizar base do IPTU
+
+# Roda manualmente (aba Actions > "Atualizar base do IPTU" > Run workflow).
+# Baixa o arquivo do IPTU, gera a base do app, guarda numa Release "dados"
+# e republica o site.
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Link do arquivo do IPTU (.zip ou .csv) — do GeoSampa ou de uma Release deste repositório"
+        required: true
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  base:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Gerar base
+        env:
+          IPTU_URL: ${{ inputs.url }}
+        run: python scripts/build_data.py --url "$IPTU_URL" --out data
+      - name: Empacotar
+        run: tar -czf dados.tar.gz data && ls -lh dados.tar.gz
+      - name: Publicar na Release "dados"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view dados >/dev/null 2>&1; then
+            gh release upload dados dados.tar.gz --clobber
+          else
+            gh release create dados dados.tar.gz --title "Base do IPTU processada" \
+              --notes "Gerada automaticamente pelo workflow Atualizar base do IPTU. Não apague: o site usa este arquivo."
+          fi
+
+  site:
+    needs: base
+    uses: ./.github/workflows/publicar-site.yml

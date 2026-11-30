@@ -1,0 +1,46 @@
+name: Publicar site
+
+# Republica o app no GitHub Pages a cada mudança no código,
+# reaproveitando a base já processada (Release "dados").
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Montar site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p _site
+          cp -r app/. _site/
+          if gh release download dados -p dados.tar.gz -D /tmp 2>/dev/null; then
+            tar -xzf /tmp/dados.tar.gz -C _site
+            echo "Base incluída: $(du -sh _site/data | cut -f1)"
+          else
+            echo "::warning::Base do IPTU ainda não gerada. Rode o workflow 'Atualizar base do IPTU'."
+          fi
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

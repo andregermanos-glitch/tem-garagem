@@ -1,0 +1,132 @@
+:root {
+  --placa: #1d4f91;      /* azul das placas de rua de São Paulo */
+  --placa-ink: #f7f9fc;
+  --concreto: #eceef1;   /* fundo: calçada/concreto, frio */
+  --superficie: #ffffff;
+  --tinta: #18212c;
+  --cinza: #5d6773;
+  --linha: #d3d8de;
+  --sim: #17744a;
+  --provavel: #2b7a5f;
+  --possivel: #a8700f;
+  --improvavel: #9c3b2b;
+  --indet: #5d6773;
+  --display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --texto: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r: 6px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --concreto: #12171d; --superficie: #1a2129; --tinta: #e6eaef; --cinza: #9aa5b1; --linha: #2c3540;
+    --placa: #2459a3; --sim: #3fae7c; --provavel: #4fae8e; --possivel: #d49a35; --improvavel: #d9705d; --indet: #9aa5b1;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100dvh; background: var(--concreto); color: var(--tinta);
+  font: 400 17px/1.5 var(--texto);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+main, .top, .foot { max-width: 34rem; margin: 0 auto; padding-inline: 20px; }
+
+.top { display: flex; align-items: center; justify-content: space-between; padding-top: 18px; }
+.brand { font: 700 1.9rem/1 var(--display); letter-spacing: -.01em; margin: 0; color: var(--placa); }
+@media (prefers-color-scheme: dark) { .brand { color: var(--tinta); } }
+.icon-btn { background: none; border: 0; color: var(--cinza); padding: 8px; margin-right: -8px; border-radius: var(--r); cursor: pointer; }
+
+.lede { color: var(--cinza); margin: 10px 0 20px; max-width: 32em; }
+.fields { display: grid; grid-template-columns: 1fr 6.5rem; gap: 10px; }
+.field { display: grid; gap: 4px; }
+.field span { font-size: .85rem; font-weight: 500; color: var(--cinza); }
+input {
+  font: 500 1.05rem/1.2 var(--texto); color: var(--tinta); width: 100%;
+  padding: 13px 12px; border: 1.5px solid var(--linha); border-radius: var(--r); background: var(--superficie);
+}
+input:focus { outline: none; border-color: var(--placa); box-shadow: 0 0 0 3px color-mix(in srgb, var(--placa) 25%, transparent); }
+button { font: inherit; }
+.primary {
+  margin-top: 12px; width: 100%; padding: 14px; border: 0; border-radius: var(--r);
+  background: var(--placa); color: var(--placa-ink); font: 600 1.2rem/1 var(--display); letter-spacing: .02em; cursor: pointer;
+}
+.primary:disabled { opacity: .6; }
+.ghost { padding: 12px 16px; border: 1.5px solid var(--linha); background: transparent; color: var(--tinta); border-radius: var(--r); cursor: pointer; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--placa) 60%, transparent); outline-offset: 2px; }
+.status { min-height: 1.5em; margin: 10px 0 0; color: var(--cinza); font-size: .95rem; }
+.status.err { color: var(--improvavel); }
+
+/* ------- escolha de logradouro */
+.choices h2, .recent h2, .result h3 { font: 600 1.15rem/1.2 var(--display); margin: 22px 0 8px; letter-spacing: .01em; }
+.choices ul, .recent ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linha); }
+.choices li button, .recent li button {
+  width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--linha);
+  padding: 12px 2px; color: var(--tinta); cursor: pointer; display: grid; gap: 2px;
+}
+.choices li small, .recent li small { color: var(--cinza); font-size: .85rem; }
+
+/* ------- placa de rua: o elemento-assinatura */
+.placa {
+  margin: 26px 0 0; background: var(--placa); color: var(--placa-ink); border-radius: 5px;
+  padding: 14px 18px 12px; position: relative;
+  box-shadow: inset 0 0 0 3px var(--placa), inset 0 0 0 4.5px color-mix(in srgb, var(--placa-ink) 85%, transparent);
+}
+.placa .tipo { font: 500 1rem/1 var(--display); opacity: .9; }
+.placa .nome { font: 700 clamp(1.9rem, 8vw, 2.6rem)/1.02 var(--display); letter-spacing: -.005em; margin: 2px 0 8px; text-wrap: balance; }
+.placa .rodape { display: flex; justify-content: space-between; gap: 12px; font: 500 .95rem/1.2 var(--display);
+  border-top: 1.5px solid color-mix(in srgb, var(--placa-ink) 70%, transparent); padding-top: 7px; }
+.placa .numero { position: absolute; top: 12px; right: 16px; font: 700 1.6rem/1 var(--display); }
+
+/* ------- veredito */
+.verdict { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 4px 14px; margin: 22px 0 4px; }
+.verdict .palavra { font: 700 3.4rem/.9 var(--display); color: var(--v); grid-row: span 2; }
+.verdict .faixa { font: 700 1.5rem/1 var(--display); color: var(--v); font-variant-numeric: tabular-nums; }
+.verdict .faixa small { display: block; font: 500 .85rem/1.3 var(--texto); color: var(--cinza); }
+.verdict .medidor { height: 6px; border-radius: 3px; background: var(--linha); position: relative; overflow: hidden; align-self: start; margin-top: 4px; }
+.verdict .medidor i { position: absolute; top: 0; bottom: 0; background: var(--v); border-radius: 3px; }
+.headline { font-size: 1.15rem; font-weight: 500; margin: 12px 0 4px; }
+.v-sim { --v: var(--sim); } .v-provavel { --v: var(--provavel); } .v-possivel { --v: var(--possivel); }
+.v-improvavel, .v-nao { --v: var(--improvavel); } .v-indet { --v: var(--indet); }
+
+.evid { list-style: none; padding: 0; margin: 8px 0 0; }
+.evid li { padding: 7px 0 7px 26px; position: relative; border-bottom: 1px solid var(--linha); }
+.evid li::before { position: absolute; left: 2px; top: 6px; font: 700 1.1rem/1.2 var(--display); width: 16px; text-align: center; }
+.evid li.mais::before { content: "+"; color: var(--sim); }
+.evid li.menos::before { content: "−"; color: var(--improvavel); }
+.evid li.neutro::before { content: "·"; color: var(--cinza); }
+.note { color: var(--cinza); font-size: .93rem; margin: 12px 0 0; }
+
+.fachada { margin: 20px 0 0; }
+.fachada img { width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: var(--r); display: block; background: var(--linha); }
+.acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 0; }
+.acoes a, .acoes button {
+  display: block; text-align: center; padding: 12px 8px; border-radius: var(--r); text-decoration: none;
+  border: 1.5px solid var(--placa); color: var(--placa); background: transparent; font-weight: 600; cursor: pointer;
+}
+@media (prefers-color-scheme: dark) { .acoes a, .acoes button { color: var(--tinta); } }
+.acoes .cheio { grid-column: 1 / -1; background: var(--placa); color: var(--placa-ink); }
+
+details.dados { margin: 22px 0 0; border-top: 1px solid var(--linha); }
+details.dados summary { padding: 12px 0; cursor: pointer; font-weight: 600; }
+details.dados dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0 0 12px; font-size: .95rem; }
+details.dados dt { color: var(--cinza); }
+details.dados dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+
+.vizinhos { margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.vizinhos button { border: 1.5px solid var(--linha); background: var(--superficie); color: var(--tinta);
+  border-radius: 999px; padding: 6px 14px; font-weight: 600; cursor: pointer; font-variant-numeric: tabular-nums; }
+
+.foot { color: var(--cinza); font-size: .82rem; padding-top: 28px; padding-bottom: 32px; }
+.foot p { margin: 0 0 6px; }
+
+.sheet { border: 0; border-radius: 12px; padding: 0; width: min(30rem, calc(100vw - 32px)); background: var(--superficie); color: var(--tinta); }
+.sheet::backdrop { background: rgb(10 16 24 / .45); }
+.sheet form { padding: 20px; }
+.sheet h2 { font: 700 1.5rem/1 var(--display); margin: 0 0 14px; }
+.sheet .hint { color: var(--cinza); font-size: .9rem; }
+.sheet .row { display: flex; gap: 10px; justify-content: flex-end; }
+.sheet .row .primary { width: auto; margin: 0; padding: 12px 22px; }
+
+.result.entra .placa { animation: placa .42s cubic-bezier(.2,.8,.2,1); }
+@keyframes placa { from { transform: translateY(8px) rotate(-1.2deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .result.entra .placa { animation: none; } }
