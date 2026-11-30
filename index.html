@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Garage Check · OCN</title>
+<meta name="description" content="Consulte por endereço se um imóvel em São Paulo tem garagem, com base no cadastro do IPTU.">
+<meta name="theme-color" content="#4a0fd0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Garage Check">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="barra">
+  <div class="barra-in">
+    <img class="logo" src="icons/ocn.svg" alt="OCN" width="75" height="22">
+    <div class="titulo">
+      <h1>Garage Check</h1>
+      <p>Saiba se o imóvel do cliente tem garagem</p>
+    </div>
+    <button class="pill" id="btn-settings" type="button">Ajustes</button>
+  </div>
+</header>
+
+<nav class="abas" aria-label="Seções">
+  <div class="abas-in" role="tablist">
+    <button role="tab" id="aba-consultar" aria-controls="painel-consultar" aria-selected="true">Consultar</button>
+    <button role="tab" id="aba-recentes" aria-controls="painel-recentes" aria-selected="false" tabindex="-1">Recentes</button>
+    <button role="tab" id="aba-sobre" aria-controls="painel-sobre" aria-selected="false" tabindex="-1">Como funciona</button>
+  </div>
+</nav>
+
+<main>
+  <section id="painel-consultar" role="tabpanel" aria-labelledby="aba-consultar">
+    <h2 class="pagina">Nova consulta</h2>
+    <p class="sub">Digite o endereço de um imóvel na cidade de São Paulo. A resposta vem do cadastro do IPTU da Prefeitura.</p>
+
+    <form id="search" class="cartao destaque" autocomplete="off">
+      <div class="fields">
+        <label class="field street">
+          <span>Rua ou CEP</span>
+          <input id="q" name="q" type="text" inputmode="text" placeholder="Rua Augusta ou 01305-100" required enterkeyhint="next">
+        </label>
+        <label class="field number">
+          <span>Número</span>
+          <input id="n" name="n" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="1500" enterkeyhint="search">
+        </label>
+      </div>
+      <button class="primary" type="submit" id="go">Consultar</button>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </form>
+
+    <section id="choices" class="cartao choices" hidden></section>
+    <section id="result" class="cartao destaque result" hidden></section>
+  </section>
+
+  <section id="painel-recentes" role="tabpanel" aria-labelledby="aba-recentes" hidden>
+    <h2 class="pagina">Consultas recentes</h2>
+    <p class="sub">As últimas consultas feitas neste aparelho.</p>
+    <div class="cartao recent">
+      <ul id="recent-list"></ul>
+      <p class="vazio" id="recent-empty">Nenhuma consulta ainda. As próximas aparecem aqui.</p>
+    </div>
+  </section>
+
+  <section id="painel-sobre" role="tabpanel" aria-labelledby="aba-sobre" hidden>
+    <h2 class="pagina">Como funciona</h2>
+    <p class="sub">O Garage Check cruza o endereço com o cadastro imobiliário fiscal do IPTU, publicado em dados abertos no GeoSampa.</p>
+    <div class="cartao destaque sobre">
+      <dl class="regras">
+        <div class="v-sim"><dt>Sim</dt><dd>Há vaga de garagem registrada no IPTU do endereço, como unidade própria ou junto ao apartamento (por exemplo, “AP 11 E VG”).</dd></div>
+        <div class="v-provavel"><dt>Provável</dt><dd>Não há vaga registrada, mas o padrão, o ano e as dimensões do imóvel indicam garagem com boa chance.</dd></div>
+        <div class="v-possivel"><dt>Possível</dt><dd>Os dados não permitem afirmar. Vale conferir a fachada no Street View.</dd></div>
+        <div class="v-improvavel"><dt>Improvável</dt><dd>Prédio antigo, lote estreito ou padrão econômico: garagem é pouco provável.</dd></div>
+        <div class="v-indet"><dt>Indeterminado</dt><dd>Lojas e outros usos: o cadastro não informa o suficiente.</dd></div>
+      </dl>
+      <p class="note">As faixas de “Provável”, “Possível” e “Improvável” são estimativas ainda não calibradas com casos reais. O resultado não substitui a matrícula do imóvel nem a convenção do condomínio.</p>
+      <p class="note" id="base-info"></p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Fonte: Prefeitura de São Paulo, cadastro do IPTU (GeoSampa).</p>
+</footer>
+
+<dialog id="settings" class="sheet">
+  <form method="dialog">
+    <h2>Ajustes</h2>
+    <label class="field">
+      <span>Chave da Google Maps API (opcional)</span>
+      <input id="gkey" type="text" placeholder="AIza…" spellcheck="false" autocapitalize="off">
+    </label>
+    <p class="hint">Com uma chave que tenha a Street View Static API ativa, a foto da fachada aparece dentro do resultado. A chave fica só neste aparelho. Sem chave, o app abre o Street View no Google Maps.</p>
+    <div class="row">
+      <button value="cancel" class="ghost">Cancelar</button>
+      <button value="ok" class="primary" id="save-settings">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
