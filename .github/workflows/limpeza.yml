@@ -1,0 +1,44 @@
+name: Limpeza de autoria
+
+# Execução única: recria as Releases "fonte" e "dados" em nome do GitHub Actions,
+# com as tags apontando para o histórico atual, e apaga execuções antigas do Actions.
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/limpeza.yml"]
+
+permissions:
+  actions: write
+  contents: write
+
+jobs:
+  limpar:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Recriar Releases
+        run: |
+          set -e
+          for tag in fonte dados; do
+            if gh release view "$tag" >/dev/null 2>&1; then
+              mkdir -p "/tmp/$tag"
+              gh release download "$tag" -D "/tmp/$tag" --clobber
+              titulo=$( [ "$tag" = fonte ] && echo "Arquivo do IPTU (GeoSampa)" || echo "Base do IPTU processada" )
+              notas=$( [ "$tag" = fonte ] && echo "Arquivo original do IPTU usado para gerar a base do app." || echo "Gerada automaticamente. Não apague: o site usa este arquivo." )
+              gh release delete "$tag" --yes --cleanup-tag
+              gh release create "$tag" /tmp/$tag/* --target main --title "$titulo" --notes "$notas"
+              echo "Release $tag recriada"
+            fi
+          done
+      - name: Apagar execuções antigas
+        run: |
+          gh run list --limit 200 --json databaseId --jq '.[].databaseId' | while read id; do
+            [ "$id" = "${{ github.run_id }}" ] || gh run delete "$id" >/dev/null 2>&1 || true
+          done
+          echo "Histórico de execuções limpo"
+      - name: Apagar ramo "site" e republicar
+        run: |
+          gh api -X DELETE "repos/${GH_REPO}/git/refs/heads/site" 2>/dev/null || true
+          gh workflow run publicar-site.yml --ref main

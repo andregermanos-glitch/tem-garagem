@@ -1,0 +1,69 @@
+name: Atualizar base do IPTU
+
+# Dispara sozinho quando você publica uma Release com a tag "fonte" contendo o
+# arquivo do IPTU (.zip ou .csv) baixado do GeoSampa. Também pode ser rodado à
+# mão (Actions > "Atualizar base do IPTU" > Run workflow), com ou sem um link.
+# O GeoSampa bloqueia downloads automáticos, por isso o caminho principal é a Release.
+on:
+  release:
+    types: [published, edited]
+  push:
+    branches: [main]
+    paths: ["scripts/build_data.py"]
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Opcional: link direto do arquivo do IPTU. Em branco = usa o arquivo anexado à Release 'fonte'."
+        required: false
+        default: ""
+
+permissions:
+  actions: write
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  base:
+    if: github.event_name != 'release' || github.event.release.tag_name == 'fonte'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Obter arquivo do IPTU
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IPTU_URL: ${{ inputs.url }}
+        run: |
+          mkdir -p fonte
+          if [ -n "$IPTU_URL" ]; then
+            curl -fL --retry 3 -A "Mozilla/5.0" -o fonte/iptu.bin "$IPTU_URL"
+          else
+            gh release download fonte -D fonte --clobber
+          fi
+          ls -lh fonte
+          ARQ=$(ls -S fonte | head -1)
+          echo "ARQ=fonte/$ARQ" >> "$GITHUB_ENV"
+      - name: Gerar base
+        run: python scripts/build_data.py --input "$ARQ" --out data
+      - name: Empacotar
+        run: tar -czf dados.tar.gz data && ls -lh dados.tar.gz
+      - name: Publicar na Release "dados"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view dados >/dev/null 2>&1; then
+            gh release upload dados dados.tar.gz --clobber
+          else
+            gh release create dados dados.tar.gz --title "Base do IPTU processada" \
+              --notes "Gerada automaticamente pelo workflow Atualizar base do IPTU. Não apague: o site usa este arquivo."
+          fi
+      - name: Republicar o site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # Publicar a partir de uma Release é barrado pela proteção do Pages;
+        # por isso o site é republicado a partir da branch main.
+        run: gh workflow run publicar-site.yml --ref main
