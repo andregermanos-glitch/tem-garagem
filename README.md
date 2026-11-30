@@ -27,13 +27,15 @@ As pontuações são heurísticas e ainda não foram calibradas com uma amostra 
 ## Colocar no ar (tudo pela interface do GitHub)
 
 1. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
-2. No GeoSampa (geosampa.prefeitura.sp.gov.br), abra **Download de arquivos → Cadastro → IPTU**, segure (ou clique com o botão direito) sobre o arquivo do ano mais recente e escolha **Copiar link**.
-3. **Actions → Atualizar base do IPTU → Run workflow**, cole o link e confirme. Leva de 5 a 15 minutos.
-4. O site fica em `https://<usuario>.github.io/tem-garagem/`. No celular, use **Adicionar à tela inicial**.
+2. No GeoSampa (geosampa.prefeitura.sp.gov.br), baixe o arquivo do IPTU do ano mais recente. No mapa, abra a camada **Lote** (Cadastro Fiscal), toque no botão de informações ao lado do nome e depois em download → IPTU. Na versão em lista, o caminho é **Download de Arquivos → 12_Cadastro → IPTU_INTER → XLS_CSV → IPTU_<ano>**.
+3. Neste repositório: **Releases → Draft a new release**, tag **`fonte`**, anexe o arquivo baixado e toque em **Publish release**.
+4. Pronto: o workflow **Atualizar base do IPTU** começa sozinho e, em 5 a 15 minutos, o site é republicado com a base.
 
-Se o GeoSampa recusar o download feito pelo GitHub, baixe o arquivo no computador, crie uma Release (**Releases → Draft a new release**, tag `fonte`), anexe o ZIP e use o link desse anexo no passo 3.
+O site fica em `https://<usuario>.github.io/tem-garagem/`. No celular, use **Adicionar à tela inicial**.
 
-Para atualizar a base no ano seguinte, repita os passos 2 e 3 com o novo arquivo.
+O GeoSampa bloqueia downloads automáticos, por isso o arquivo passa pela Release em vez de ser baixado pelo GitHub direto.
+
+**Atualização anual:** edite a Release `fonte`, troque o anexo pelo arquivo do novo ano e salve. O processamento roda de novo.
 
 ## Opcional: foto da fachada
 
