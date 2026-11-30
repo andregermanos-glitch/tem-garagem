@@ -312,6 +312,7 @@ $("#search").addEventListener("submit", async (e) => {
     if (fuzzy.length) { status(""); return renderChoices(fuzzy, num, true); }
     show(null); throw new Error("Rua não encontrada no cadastro da capital. Confira a grafia ou tente pelo CEP.");
   } catch (err) {
+    show(null);
     status(err.message || "Algo falhou na consulta. Tente de novo.", true);
   } finally { go.disabled = false; }
 });
